@@ -6,7 +6,7 @@ import { getPortfolio } from '../data/portfolio';
 import { useLanguage } from '../context/LanguageContext';
 
 export function ContactPage() {
-  const [submitted, setSubmitted] = useState(false);
+  const [submissionState, setSubmissionState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const { locale } = useLanguage();
   const portfolio = getPortfolio(locale);
   const copy = locale === 'fr'
@@ -26,7 +26,8 @@ export function ContactPage() {
         projectOrOpportunity: 'Projet ou opportunite',
         messagePlaceholder: 'Parlez-moi de votre idee...',
         send: 'Envoyer le message',
-        thanks: 'Merci ! Votre message est pret a etre envoye.',
+        thanks: 'Merci ! Votre message a bien ete envoye.',
+        error: 'Une erreur est survenue. Vous pouvez aussi m’écrire directement par email.',
         profile: 'Profil'
       }
     : {
@@ -45,13 +46,29 @@ export function ContactPage() {
         projectOrOpportunity: 'Project or opportunity',
         messagePlaceholder: 'Tell me about your idea...',
         send: 'Send Message',
-        thanks: 'Thanks! Your message is ready to be sent.',
+        thanks: 'Thanks! Your message has been sent.',
+        error: 'Something went wrong. You can also email me directly.',
         profile: 'Profile'
       };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSubmitted(true);
+    setSubmissionState('sending');
+
+    try {
+      const form = event.currentTarget;
+      const response = await fetch('https://formsubmit.co/ajax/abdelkaderbenyacoub93@gmail.com', {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: new FormData(form),
+      });
+
+      if (!response.ok) throw new Error('Message submission failed');
+      form.reset();
+      setSubmissionState('success');
+    } catch {
+      setSubmissionState('error');
+    }
   };
 
   return (
@@ -103,33 +120,37 @@ export function ContactPage() {
           </aside>
 
           <form onSubmit={handleSubmit} className="rounded-[2rem] border border-[#DCE5F0] bg-white p-6 shadow-sm">
+            <input type="hidden" name="_subject" value="Nouveau message depuis le portfolio" />
+            <input type="hidden" name="_captcha" value="true" />
+            <input type="hidden" name="_template" value="table" />
             <div className="grid gap-5 md:grid-cols-2">
               <label className="block text-sm text-[#132238]">
                 <span className="mb-2 block">{copy.name}</span>
-                <input required type="text" className="w-full rounded-2xl border border-[#DCE5F0] bg-[#F5F8FC] px-4 py-3 text-[#132238] outline-none ring-0 transition focus:border-[#2563EB]" placeholder={copy.yourName} />
+                <input required name="name" type="text" className="w-full rounded-2xl border border-[#DCE5F0] bg-[#F5F8FC] px-4 py-3 text-[#132238] outline-none ring-0 transition focus:border-[#2563EB]" placeholder={copy.yourName} />
               </label>
 
               <label className="block text-sm text-[#132238]">
                 <span className="mb-2 block">{copy.email}</span>
-                <input required type="email" className="w-full rounded-2xl border border-[#DCE5F0] bg-[#F5F8FC] px-4 py-3 text-[#132238] outline-none ring-0 transition focus:border-[#2563EB]" placeholder={copy.yourEmail} />
+                <input required name="email" type="email" className="w-full rounded-2xl border border-[#DCE5F0] bg-[#F5F8FC] px-4 py-3 text-[#132238] outline-none ring-0 transition focus:border-[#2563EB]" placeholder={copy.yourEmail} />
               </label>
             </div>
 
             <label className="mt-5 block text-sm text-[#132238]">
               <span className="mb-2 block">{copy.subject}</span>
-              <input required type="text" className="w-full rounded-2xl border border-[#DCE5F0] bg-[#F5F8FC] px-4 py-3 text-[#132238] outline-none ring-0 transition focus:border-[#2563EB]" placeholder={copy.projectOrOpportunity} />
+              <input required name="subject" type="text" className="w-full rounded-2xl border border-[#DCE5F0] bg-[#F5F8FC] px-4 py-3 text-[#132238] outline-none ring-0 transition focus:border-[#2563EB]" placeholder={copy.projectOrOpportunity} />
             </label>
 
             <label className="mt-5 block text-sm text-[#132238]">
               <span className="mb-2 block">{copy.message}</span>
-              <textarea required rows={6} className="w-full rounded-2xl border border-[#DCE5F0] bg-[#F5F8FC] px-4 py-3 text-[#132238] outline-none ring-0 transition focus:border-[#2563EB]" placeholder={copy.messagePlaceholder} />
+              <textarea required name="message" rows={6} className="w-full rounded-2xl border border-[#DCE5F0] bg-[#F5F8FC] px-4 py-3 text-[#132238] outline-none ring-0 transition focus:border-[#2563EB]" placeholder={copy.messagePlaceholder} />
             </label>
 
             <div className="mt-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-              <button type="submit" className="rounded-full bg-[#F5F8FC] border border-[#DCE5F0] px-6 py-3 text-sm font-semibold text-[#132238] shadow-sm transition hover:-translate-y-0.5">
-                {copy.send}
+              <button type="submit" disabled={submissionState === 'sending'} className="rounded-full bg-[#F5F8FC] border border-[#DCE5F0] px-6 py-3 text-sm font-semibold text-[#132238] shadow-sm transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60">
+                {submissionState === 'sending' ? 'Envoi...' : copy.send}
               </button>
-              {submitted && <p className="text-sm text-emerald-600">{copy.thanks}</p>}
+              {submissionState === 'success' && <p className="text-sm text-emerald-600">{copy.thanks}</p>}
+              {submissionState === 'error' && <p className="text-sm text-red-600">{copy.error}</p>}
             </div>
           </form>
         </div>
