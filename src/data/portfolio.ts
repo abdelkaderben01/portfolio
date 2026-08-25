@@ -76,6 +76,8 @@ const skillPercentages: Record<string, number> = {
   Kubernetes: 60,
 };
 
+import profileImage from '../../profile.png';
+
 const shared = {
   name: 'Abdelkader Benyacoub',
   location: 'Nancy, France',
@@ -84,7 +86,7 @@ const shared = {
   github: 'https://github.com/abdelkaderben01',
   cvUrl: '/cv/abdelkader-benyacoub-cv.pdf',
   openToWork: true,
-  profileImage: '/profile.png',
+  profileImage,
   technologies: ['Java', 'Angular', 'Node.js', 'Vue.js', 'Docker', 'CI/CD', 'Quarkus', 'Spring Boot'],
   skillPercentages,
 };
