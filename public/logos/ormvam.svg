@@ -1,0 +1,6 @@
+<svg width="160" height="80" viewBox="0 0 160 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="160" height="80" rx="18" fill="#F5F8FC"/>
+  <circle cx="28" cy="40" r="14" fill="#2563EB"/>
+  <text x="22" y="45" fill="white" font-family="Arial, sans-serif" font-size="12" font-weight="700">O</text>
+  <text x="50" y="47" fill="#132238" font-family="Arial, sans-serif" font-size="16" font-weight="700">ORMVAM</text>
+</svg>
